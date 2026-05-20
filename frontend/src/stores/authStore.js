@@ -43,7 +43,24 @@ export const useAuthStore = defineStore('auth',{
                 this.initialized =true
                 this.isLoading =false
             }
-        }
+        },
+        async fetchMe() {
+            this.isLoading = true
+            this.error = null
+          
+            try {
+              const response = await authService.me()
+          
+              this.user = response.data.user
+              this.isAuthenticated = true
+            } catch (error) {
+              this.user = null
+              this.isAuthenticated = false
+            } finally {
+              this.initialized = true
+              this.isLoading = false
+            }
+          }
     }
 }
 )
