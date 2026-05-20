@@ -30,16 +30,14 @@ const register = async (req, res) => {
     );
 
     // Nouveau user est créé
-    const newUser = {
-      id: users.length + 1,
-      firstName,
-      lastName,
-      email,
-      password: hashedPassword,
-      role: "STUDENT",
-    };
-
-    users.push(newUser);
+    const newUser = await prisma.user.create({
+        data:{
+            firstName,
+            lastName,
+            email,
+            password:hashedPassword,
+        },
+    });
 
     // Générer token
     const token = jwt.sign(
