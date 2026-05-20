@@ -1,7 +1,7 @@
 require("dotenv").config();
 
 const app = require("./src/app");
-const prisma = require("./prisma/client");
+const prisma = require("./db");
 
 
 const PORT = process.env.PORT || 3000;
