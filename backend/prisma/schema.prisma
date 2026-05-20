@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+model User {
+  id Int @id @default(autoincrement())
+
+  firstName String
+  lastName  String
+
+  email    String @unique
+  password String
+
+  role Role @default(STUDENT)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Formations créées par admin
+  formations Formation[] @relation(name: "AdminFormations")
+
+  // Inscriptions étudiant
+  inscriptions Inscription[] @relation(name: "StudentInscriptions")
+
+  @@map("users")
+}
+
+model Formation {
+  id Int @id @default(autoincrement())
+
+  title       String
+  description String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Admin créateur
+  adminId Int
+
+  admin User @relation("AdminFormations", fields: [adminId], references: [id])
+
+  // Étudiants inscrits
+  inscriptions Inscription[]
+
+  @@map("formations")
+}
+
+model Inscription {
+  id Int @id @default(autoincrement())
+
+  createdAt DateTime @default(now())
+
+  // Étudiant
+  studentId Int
+
+  student User @relation(name: "StudentInscriptions", fields: [studentId], references: [id])
+
+  // Formation
+  formationId Int
+
+  formation Formation @relation(fields: [formationId], references: [id])
+
+  // Empêche double inscription
+  @@unique([studentId, formationId])
+  @@map("enrollments")
+}
