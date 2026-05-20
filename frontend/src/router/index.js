@@ -70,39 +70,38 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  const authStore = useAuthStore()
-
-  if (!authStore.initialized) {
-    await authStore.fetchMe()
-  }
-
-  if (to.meta.guestOnly && authStore.isAuthenticated) {
-    if (authStore.isAdmin) {
-      return '/admin/dashboard'
+    const authStore = useAuthStore()
+  
+    if (to.meta.requiresAuth && !authStore.initialized) {
+      await authStore.fetchMe()
     }
-
-    if (authStore.isStudent) {
-      return '/student/dashboard'
+  
+    if (to.meta.guestOnly && authStore.isAuthenticated) {
+      if (authStore.isAdmin) {
+        return '/admin/dashboard'
+      }
+  
+      if (authStore.isStudent) {
+        return '/student/dashboard'
+      }
     }
-  }
-
-  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    return '/login'
-  }
-
-  if (to.meta.roles && !to.meta.roles.includes(authStore.role)) {
-    if (authStore.isAdmin) {
-      return '/admin/dashboard'
+  
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+      return '/login'
     }
-
-    if (authStore.isStudent) {
-      return '/student/dashboard'
+  
+    if (to.meta.roles && !to.meta.roles.includes(authStore.role)) {
+      if (authStore.isAdmin) {
+        return '/admin/dashboard'
+      }
+  
+      if (authStore.isStudent) {
+        return '/student/dashboard'
+      }
+  
+      return '/login'
     }
-
-    return '/login'
-  }
-
-  return true
-})
-
-export default router
+  
+    return true
+  })
+  export default router
